@@ -47,7 +47,7 @@ Prior finite-angle relaxations \cite{Kir2026,Pinho2026,Feng2026c41b} were restri
 (1) a $180^\circ$ $Z$-corridor time-reversal isometry $\rho_M(x,y) = (1-x,\, M+1-y)$ showing that the net exit orientation satisfies $e \le 0$ without loss of generality, completely eliminating the lower strip-crossing cutoff $\theta_-$ and permitting arbitrary angles in $(0,\theta_+]$ for both turns; and
 (2) a $180^\circ$ rotational symmetry $\tau_{x_1}(x,y)=(x_1-x,\, 1-y)$ on a three-angle Pythagorean family $\{\theta_+, \theta_1, \theta_2\}$ followed by an asymmetric fifth-corridor reduction $F_6 \subseteq F_5$ on the half-domain $h_0 + h_1 \le 1$, combined with an exact surviving-hull clamping theorem in rotated $(A,B)$ coordinates that lifts the branch-and-bound adaptively through dimensions $3 \to 7 \to 9$.
 
-With exact Pythagorean angles $\theta_+ = \arccos(504/865) \approx 54.36^\circ$, $\theta_1 = \arcsin(60/109) \approx 33.40^\circ$, and $\theta_2 = \arcsin(20/29) \approx 43.60^\circ$, the five-corridor supremum drops to $\approx 1.71673$ (strictly below the four-corridor ceiling $\approx 1.72569 > 1.724$). The staged certificate closes in $1{,}939{,}052$ leaves ($1.1\text{ MB}$ compressed)---smaller than every prior two-angle certificate---and is verified in $100\%$ exact rational arithmetic with zero floating-point operations by two completely independent checkers (AST-pure Python/\texttt{flint.fmpq} and clean-room zero-dependency C++20 arbitrary-precision \texttt{BigRat}), alongside $12/12$ adversarial negative controls, a $50$-digit \texttt{mpmath} calibration audit, and a constructive pure-\texttt{Init} Lean~4.36.0 formalization of all $26$ core algebraic, symmetry, clamping, Brunn--Minkowski, and tree-soundness theorems ($0$ \texttt{sorryAx}, $0$ \texttt{Classical.choice}, $0$ \texttt{native\_decide}).
+With exact Pythagorean angles $\theta_+ = \arccos(504/865) \approx 54.36^\circ$, $\theta_1 = \arcsin(60/109) \approx 33.40^\circ$, and $\theta_2 = \arcsin(20/29) \approx 43.60^\circ$, diagnostic multi-start optimization gives a five-corridor maximum near $1.71673$ (strictly below the four-corridor maximum $\approx 1.72569 > 1.724$ for $\{\theta_+,\theta_1\}$). The staged certificate closes in $1{,}939{,}052$ leaves ($1.1\text{ MB}$ compressed)---smaller than every prior two-angle certificate---and is verified in $100\%$ exact rational arithmetic with zero floating-point operations by two completely independent checkers (AST-pure Python/\texttt{flint.fmpq} and clean-room zero-dependency C++20 arbitrary-precision \texttt{BigRat}), alongside $12/12$ adversarial negative controls, a $50$-digit \texttt{mpmath} calibration audit, and a constructive pure-\texttt{Init} Lean~4.36.0 formalization of all $26$ core algebraic, symmetry, clamping, rationalized tangent-squaring, and tree-soundness lemmas ($0$ \texttt{sorryAx}, $0$ \texttt{Classical.choice}, $0$ \texttt{native\_decide}).
 \end{abstract}
 
 \section{Introduction and Prior Landscape}
@@ -115,6 +115,16 @@ where $H_{\mathrm{in}} = (-\infty, 1] \times [0,1]$, $V_M = [0,1] \times [0, M+1
 \end{enumerate}
 \end{lemma}
 
+\begin{proof}
+For (a), the two strips intersect in a parallelogram of height $1$ and base $1/\sin\alpha$ (measured along the boundary of the first strip), giving area $1/\sin\alpha$; $R_{-\theta} V$ meets $H$ at angle $\pi/2 - \theta$ ($\sin(\pi/2-\theta)=|\cos\theta|$) and $R_{-\theta} H$ meets $H$ at angle $|\theta|$.
+
+For (b), write $(x', y') = q - v$. At $\phi = -\pi/4$, $R_{-\pi/4}(x', y') = ((x'+y')/\sqrt{2},\, (-x'+y')/\sqrt{2})$ lies in $L_1$ iff $x'+y' \le \sqrt{2}$, $-x'+y' \ge 0$, and $\neg(x'+y'<0 \wedge -x'+y'>\sqrt{2})$, which rearranges to
+\[
+  \min(-y',\, y' - \sqrt{2}) \;\le\; x' \;\le\; \min(\sqrt{2} - y',\, y').
+\]
+For every fixed $y' \in \RR$, both minima switch at the same threshold $y' = \sqrt{2}/2$, so the upper endpoint minus the lower endpoint equals $(y') - (y' - \sqrt{2}) = \sqrt{2}$ when $y' \le \sqrt{2}/2$ and $(\sqrt{2}-y') - (-y') = \sqrt{2}$ when $y' \ge \sqrt{2}/2$. Integrating length $\sqrt{2}$ over $y \in [0,1]$ gives area $\sqrt{2}$. At $\phi = 3\pi/4$, $R_{3\pi/4} = -R_{-\pi/4}$ gives $\max(-\sqrt{2}-y',\, y') \le x' \le \max(-y',\, \sqrt{2}+y')$, again of constant slice length $\sqrt{2}$. Since $L_2 = (1,1) - L_1$ and $-R_{3\pi/4} = R_{-\pi/4}$, both $L_2$ cases reduce to the $L_1$ cases up to translation.
+\end{proof}
+
 \begin{theorem}[$180^\circ$ Time-Reversal Reduction, $e \le 0$ WLOG]
 \label{thm:time-rev}
 Let $S \subset \RR^2$ be a compact connected set with a continuous rigid motion $M(t) = R_{\theta(t)}(S) + p(t) \subset Z_M$ on $[t_0, t_3]$ starting completely in $H_{\mathrm{in}}$ at $t_0$ and ending completely in $H_{\mathrm{out}}$ at $t_3$, where $M - 1 > \diam(S)$. Fix any $\theta_+ \in (\pi/4, \pi/2)$ (so $1/\cos\theta_+ > \sqrt{2}$) and any finite angle set $0 < \theta_1 < \cdots < \theta_m \le \theta_+$. If $\Area(S) > 1/\cos\theta_+$, then there exists a rigid image $\widetilde{S}$ of $S$ (hence $\Area(\widetilde{S}) = \Area(S)$) and vectors $v_1,\dots,v_m, w_1,\dots,w_m \in \RR^2$ such that
@@ -147,7 +157,7 @@ At both $t_1$ and $t_2$, $S$ lies in $H \cap (v + R_{-\theta(t_j)} V)$, so Lemma
 \end{proof}
 
 \begin{remark}
-Theorem~\ref{thm:time-rev} completely removes the lower strip-crossing restriction $\theta_j \ge \arcsin(1/T)$ that constrained \cite{Kir2026,Pinho2026,Feng2026c41b}. Even for a $4$-corridor ($7\text{D}$) relaxation, freeing $\theta_1$ below $35.4^\circ$ already lowers the supremum from $1.72666$ to $\approx 1.72554$ (e.g.\ at $(33.40^\circ, 54.51^\circ)$), and for a $5$-corridor ($9\text{D}$) relaxation it drops the supremum all the way to $\approx 1.71673$.
+Theorem~\ref{thm:time-rev} completely removes the lower strip-crossing restriction $\theta_j \ge \arcsin(1/T)$ that constrained \cite{Kir2026,Pinho2026,Feng2026c41b}. In diagnostic multi-start coordinate-and-pattern searches (reported solely for context and not used in any proof step), freeing $\theta_1$ below $35.4^\circ$ lowers the $4$-corridor ($7\text{D}$) numerical maximum from $1.72666$ to $\approx 1.72554$ at $(33.40^\circ, 54.51^\circ)$ and $\approx 1.72569$ at our chosen pair $(33.40^\circ, 54.36^\circ)$, while adding a fifth corridor $L_1(43.60^\circ)$ lowers the $5$-corridor ($9\text{D}$) numerical maximum to $\approx 1.71673$.
 \end{remark}
 
 \section{Three-Angle Pythagorean Family, \texorpdfstring{$180^\circ$}{180-Degree} Symmetry, and Compact Domain}
@@ -163,9 +173,9 @@ We select three exact primitive Pythagorean triples in $(0,\pi/2)$:
 \end{align*}
 Notice that $\theta_+ \in (\pi/4, \pi/2)$ satisfies
 \[
-  \sqrt{2} \;<\; \frac{1}{s_+} = \frac{865}{703} \approx 1.23044 \;<\; \frac{1}{c_+} = \frac{865}{504} \approx 1.716270 \;<\; T := \frac{431}{250} = 1.724,
+  \frac{1}{s_+} = \frac{865}{703} \approx 1.23044 \;<\; \sqrt{2} \;<\; \frac{1}{c_+} = \frac{865}{504} \approx 1.716270 \;<\; T := \frac{431}{250} = 1.724,
 \]
-giving a generous strip-crossing margin $T - 1/c_+ = 973/126000 \approx 0.007730$.
+giving a generous strip-crossing margin $T - 1/c_+ = 974/126000 = 487/63000 \approx 0.007730$.
 
 For any angle $\theta$ with $(\cos\theta,\sin\theta)=(c,s)$, set $n_1 = (c,-s)$, $n_2 = (s,c)$, $u(q) = n_1 \cdot q$, and $w(q) = n_2 \cdot q$. As in \cite{Kir2026}, a left-turn corridor $L_1(\theta; A, B)$ and right-turn corridor $L_2(\theta; A, B)$ in rotated offset coordinates $(A, B) \in \RR^2$ are
 \begin{align*}
@@ -195,9 +205,11 @@ where $F_5 := H \cap C_0(h_0) \cap C_1(x_1, h_1) \cap C_2(A_2, B_2) \cap C_3(A_3
 \end{theorem}
 
 \begin{proof}
-We apply the height and horizontal-reach arguments \cite[Lemmas~2--3]{Kir2026} solely to $C_0 = L_1(\theta_+)$ and $C_1 = L_2(\theta_+)$, where $\max(1/c_+, 1/s_+) = 865/504 < T$. If $h_0 > 1$ or $h_1 < 0$, then $C_0 \cap H = \emptyset$ or $C_1 \cap H = \emptyset$. If $h_0 < -(s_+ + c_+) = -1207/865$ or $h_1 > 1 + s_+ + c_+ = 2072/865$, the inner corner segment leaves $H$, splitting $C_0 \cap H$ or $C_1 \cap H$ into two disjoint arm-bands of areas at most $1/c_+$ and $1/s_+$; because $S$ is connected, $\Area(S) \le 865/504$. Since $-7/5 = -1.4 \le -1207/865$ and $2072/865 \le 12/5 = 2.4$, we have $h_0 \in [-7/5, 1]$ and $h_1 \in [0, 12/5]$.
+We establish the compact height and horizontal-reach bounds directly for $C_0 = L_1(\theta_+)$ and $C_1 = L_2(\theta_+)$ (following the geometric structure of \cite[Lemmas~2--3]{Kir2026}), where $\max(1/c_+, 1/s_+) = 865/504 < T$.
 
-For heights in these ranges, $C_0 \cap H$ projects to $x \in [-E_{\mathrm{sml}}, E_{\mathrm{big}}]$ and $C_1 \cap H$ projects to $x \in [x_1 - E_{\mathrm{big}}, x_1 + E_{\mathrm{sml}}]$, where
+For $C_0 = L_1(\theta_+)$ with outer corner $(0, h_0)$, the outer cone $\{u \le -s_+ h_0,\; w \ge c_+ h_0\}$ satisfies $y = -s_+ u + c_+ w \ge s_+^2 h_0 + c_+^2 h_0 = h_0$; hence if $h_0 > 1$, then $C_0 \cap H = \emptyset$. Decompose $C_0$ into its two closed arms $\{u \le A_0,\; B_0 \le w \le B_0+1\}$ and $\{A_0 \le u \le A_0+1,\; w \ge B_0\}$, which intersect only along the segment $\{u = A_0,\; B_0 \le w \le B_0+1\}$. Every point on this overlap segment has height $y = -s_+ A_0 + c_+ w \le -s_+(-s_+ h_0 - 1) + c_+(c_+ h_0 + 1) = h_0 + s_+ + c_+$. Hence when $h_0 < -(s_+ + c_+) = -1207/865$, the overlap segment lies strictly below $y = 0$, splitting $C_0 \cap H$ into two disjoint closed arm-bands of areas at most $1/s_+$ and $1/c_+$ (by Lemma~\ref{lem:strip-slice}(a)). Because $S$ is connected, $S$ must lie in a single arm-band, giving $\Area(S) \le 865/504 < T$. Symmetrically, for $C_1 = L_2(\theta_+)$ with outer corner $(x_1, h_1)$, the outer cone lies in $\{y \le h_1\}$ (so $h_1 < 0 \implies C_1 \cap H = \emptyset$) and the arm overlap lies at height $\ge h_1 - s_+ - c_+$ (so $h_1 > 1 + s_+ + c_+ = 2072/865$ splits $C_1 \cap H$ into two disjoint arm-bands of area $\le 865/504$). Since $-7/5 = -1.4 \le -1207/865$ and $2072/865 \le 12/5 = 2.4$, we have $h_0 \in [-7/5, 1]$ and $h_1 \in [0, 12/5]$.
+
+For heights in these ranges and $y \in [0, 1]$, every $(x, y) \in C_0 \cap H$ satisfies $c_+ x - s_+ y \le -s_+ h_0 \implies c_+ x \le s_+(y - h_0) \le s_+(1 + s_+ + c_+)$ and $s_+ x + c_+ y \ge c_+ h_0 \implies s_+ x \ge c_+(h_0 - y) \ge -c_+(1 + s_+ + c_+)$. Thus $C_0 \cap H$ projects to $x \in [-E_{\mathrm{sml}}, E_{\mathrm{big}}]$ and symmetrically $C_1 \cap H$ projects to $x \in [x_1 - E_{\mathrm{big}}, x_1 + E_{\mathrm{sml}}]$, where
 \[
   E_{\mathrm{big}} = (1 + s_+ + c_+)\frac{s_+}{c_+} = \frac{1456616}{435960} \approx 3.34117, \qquad
   E_{\mathrm{sml}} = (1 + s_+ + c_+)\frac{c_+}{s_+} = \frac{1044288}{608095} \approx 1.71746.
@@ -237,12 +249,12 @@ Hence $q \in L_1(\theta; \widetilde{A}, \widetilde{B})$, proving (a).
 
 Over any rational parameter box $P \subset \RR^{D}$ ($D = 2K - 1 \in \{3, 7, 9\}$) with exact center $p_0$ and half-widths $r_d$, we compute two rigorous exact rational upper bounds on $\sup_{p \in P} \Area(F_K(p))$, following \cite{Kir2026}:
 \begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Fattened-quadrant bound $U_{\mathrm{fat}}(P)$:} Clip $H$ by the $2K$ loosest outer half-planes over $P$, and subtract each corridor's shrunken open inner quadrant $Q_k^- = \{f_1 < 0,\; f_2 < 0\}$ recursively by disjoint convex splitting into $P \cap \{f_1 \ge 0\}$ and $P \cap \{f_1 \le 0,\; f_2 \ge 0\}$. Every $F_K(p)$ ($p \in P$) lies in the resulting finite disjoint union of convex polygons $\widehat{F}_K(P) = \bigcup_j Q_j$, so $\Area(F_K(p)) \le U_{\mathrm{fat}}(P) := \sum_j \Area(Q_j)$. Moreover, the vertex extrema of $\bigcup_j Q_j$ over positive-area pieces supply an exact rational bounding hull $P_e = \widehat{F}_K(P)$ for Theorem~\ref{thm:clamp}!
-  \item \textbf{Brunn--Minkowski joint tangent bound $U_{\mathrm{tan}}(P)$:} Decompose each corridor into two closed convex arms meeting on a segment, writing $\Area(F_K(p)) = \sum_{\sigma \in \{0,1\}^K} a_\sigma(p)$. By Brunn's concavity principle \cite[Thm.~7.1.1]{Schneider2014}, $\sqrt{a_\sigma}$ is concave in the affine half-plane offsets, yielding for every arm $\sigma$ with $a_0 = a_\sigma(p_0) > 0$ and supporting-line gradient $\gamma_\sigma \in \QQ^D$ (whose edge lengths $|E| = |-n_y \Delta x + n_x \Delta y|$ lie \emph{exactly in $\QQ$} because $n_x^2 + n_y^2 = 1$) the quadratic bound $a_\sigma(p) \le a_0 + \gamma_\sigma \cdot (p-p_0) + m_\sigma^2/(4a_0)$ with $m_\sigma = \sum_d |\gamma_{\sigma,d}| r_d$ (formalized in \texttt{brunn\_minkowski\_sq\_int} and \texttt{sq\_le\_sq\_of\_abs\_le}). Summing over any chosen subset $\mathcal{S} \subseteq \{\sigma : a_\sigma(p_0) > 0\}$ cancels shared inner-cut gradients (\texttt{dotProd\_le\_absWeightedSum}):
+  \item \textbf{Fattened-quadrant bound $U_{\mathrm{fat}}(P)$:} Clip $H$ by the $2K$ loosest outer half-planes over $P$, and subtract each corridor's shrunken open inner quadrant $Q_k^- = \{f_1 < 0,\; f_2 < 0\}$ recursively by disjoint convex splitting into $P \cap \{f_1 \ge 0\}$ and $P \cap \{f_1 \le 0,\; f_2 \ge 0\}$. Every $F_K(p)$ ($p \in P$) lies in the resulting finite disjoint union of convex polygons $\widehat{F}_K(P) = \bigcup_j Q_j$, so $\Area(F_K(p)) \le U_{\mathrm{fat}}(P) := \sum_j \Area(Q_j)$. Moreover, omitting degenerate pieces with $\Area(Q_j) = 0$ removes only a set of Lebesgue measure zero (leaving $\Area(F_K(p) \cap C_k)$ unchanged), so the vertex extrema of $P_e := \bigcup_{\Area(Q_j)>0} Q_j$ supply a sound exact rational bounding hull for Theorem~\ref{thm:clamp}.
+  \item \textbf{Brunn--Minkowski joint tangent bound $U_{\mathrm{tan}}(P)$:} Decompose each corridor into two closed convex arms meeting on a segment, writing $\Area(F_K(p)) = \sum_{\sigma \in \{0,1\}^K} a_\sigma(p)$. By Brunn's concavity principle \cite[Thm.~7.1.1]{Schneider2014}, $\sqrt{a_\sigma}$ is concave in the affine half-plane offsets, yielding for every arm $\sigma$ with $a_0 = a_\sigma(p_0) > 0$ and supporting-line gradient $\gamma_\sigma \in \QQ^D$ (whose edge lengths $|E| = |-n_y \Delta x + n_x \Delta y|$ lie \emph{exactly in $\QQ$} because $n_x^2 + n_y^2 = 1$) the quadratic bound $a_\sigma(p) \le a_0 + \gamma_\sigma \cdot (p-p_0) + m_\sigma^2/(4a_0)$ with $m_\sigma = \sum_d |\gamma_{\sigma,d}| r_d$ (algebraic squaring step formalized in \texttt{brunn\_minkowski\_sq\_int} and \texttt{sq\_le\_sq\_of\_abs\_le}). Summing over any chosen subset $\mathcal{S} \subseteq \{\sigma : a_\sigma(p_0) > 0\}$ cancels shared inner-cut gradients (\texttt{dotProd\_le\_absWeightedSum}), bounding the aggregated linear term by the absolute value $\mathrm{abs}\bigl(\sum_{\sigma \in \mathcal{S}} \gamma_{\sigma,d}\bigr) r_d$:
   \begin{align*}
     \Area(F_K(p)) \;\le\; U_{\mathrm{tan}}(P) := \sum_{\sigma \in \mathcal{S}} \left(a_\sigma(p_0) + \frac{m_\sigma^2}{4 a_\sigma(p_0)}\right)
     &+ \sum_{\sigma \notin \mathcal{S}} \mathrm{fat}_\sigma(P) \\
-    &+ \sum_{d=1}^D \left|\sum_{\sigma \in \mathcal{S}} \gamma_{\sigma,d}\right| r_d.
+    &+ \sum_{d=1}^D \bigl\lvert\sum_{\sigma \in \mathcal{S}} \gamma_{\sigma,d}\bigr\rvert \, r_d.
   \end{align*}
 \end{enumerate}
 
@@ -262,7 +274,7 @@ The structural induction underlying Theorem~\ref{thm:tree} is formalized in Lean
 
 \section{Certificate Generation, Dual Zero-Float Verification, and Lean~4.36.0 Audit}
 
-The certificate \texttt{cert/tree.bin.gz} ($4{,}175{,}425$ bytes uncompressed, $1.1\text{ MB}$ gzipped, SHA-256 \texttt{3f2d77c6f3ad...5027fd}) was generated in $140.3\text{ s}$ on $8$ threads using a strong-branching staged solver with conservative search threshold $T_{\mathrm{search}} = 1.723996$ and $1/64$-grid dyadic promote boxes. By design, the search engine is entirely untrusted: soundness rests exclusively on exact rational verification of the resulting certificate.
+The certificate \texttt{cert/tree.bin.gz} ($4{,}175{,}425$ bytes uncompressed, $1.1\text{ MB}$ gzipped, SHA-256 \texttt{3f2d77c6f3ad...5027fd}) and all verification artifacts are archived publicly under the MIT license at \url{https://github.com/lluiseriksson/c41b-ambidextrous-sofa-bound} (CI run \texttt{49055986580} GREEN). The certificate was generated in $140.3\text{ s}$ on $8$ threads using a strong-branching staged solver with conservative search threshold $T_{\mathrm{search}} = 1.723996$ and $1/64$-grid dyadic promote boxes. By design, the search engine is entirely untrusted: soundness rests exclusively on exact rational verification of the resulting certificate.
 
 Table~\ref{tab:cert} reports the exact certificate statistics and independent verification outcomes. Two completely independent zero-float exact rational verifiers sharing zero source code and zero multiprecision libraries accepted $100\%$ of the certificate:
 \begin{enumerate}[leftmargin=1.5em]
