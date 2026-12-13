@@ -1,0 +1,7 @@
+name = "C41bSofa"
+version = "1.0.0"
+defaultTargets = ["C41bSofa"]
+
+[[lean_lib]]
+name = "C41bSofa"
+moreLeanArgs = ["-DwarningAsError=true"]

@@ -1,0 +1,11 @@
+search/gen_cert
+verify/verifier_exact
+verify/verifier_gmp.c
+cert/tree.bin
+lean/.lake/
+paper/*.aux
+paper/*.log
+paper/*.out
+.pytest_cache/
+__pycache__/
+**/__pycache__/

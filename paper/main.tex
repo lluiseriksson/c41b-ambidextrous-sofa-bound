@@ -1,0 +1,322 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Area}{\operatorname{area}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+
+\title{A Certified Upper Bound $C_{41b} \le \dfrac{431}{250} = 1.724$ for the Ambidextrous Moving Sofa Constant via Time-Reversal Symmetry and Staged Five-Corridor Clamping}
+\author{Llu\'is Eriksson}
+\date{December 13, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that every ambidextrous moving sofa navigating a unit-width $Z$-shaped corridor under an arbitrary continuous rigid motion (monotone or non-monotone, with unrestricted rotation) has area at most $\frac{431}{250} = 1.724$, establishing
+\[
+  C_{41b} \;\le\; \frac{431}{250} \;=\; 1.724.
+\]
+This improves the standing unrefereed bound $4317/2500 = 1.7268$ \cite{Feng2026c41b} by $0.0028$ (and the prior $1727/1000 = 1.727$ \cite{Pinho2026}, $433/250 = 1.732$ \cite{Kir2026}, and $2\sqrt{2}-1 \approx 1.8284$ \cite{Pat2026}), while remaining strictly above Romik's lower bound $1.64495521\ldots$ \cite{Romik2016}.
+
+Prior finite-angle relaxations \cite{Kir2026,Pinho2026,Feng2026c41b} were restricted to a symmetric two-angle window $[\arcsin(1/T),\arccos(1/T)]$, whose exact two-angle supremum hits a hard floor near $1.72666$. We break this barrier via two structural reductions:
+(1) a $180^\circ$ $Z$-corridor time-reversal isometry $\rho_M(x,y) = (1-x,\, M+1-y)$ showing that the net exit orientation satisfies $e \le 0$ without loss of generality, completely eliminating the lower strip-crossing cutoff $\theta_-$ and permitting arbitrary angles in $(0,\theta_+]$ for both turns; and
+(2) a $180^\circ$ rotational symmetry $\tau_{x_1}(x,y)=(x_1-x,\, 1-y)$ on a three-angle Pythagorean family $\{\theta_+, \theta_1, \theta_2\}$ followed by an asymmetric fifth-corridor reduction $F_6 \subseteq F_5$ on the half-domain $h_0 + h_1 \le 1$, combined with an exact surviving-hull clamping theorem in rotated $(A,B)$ coordinates that lifts the branch-and-bound adaptively through dimensions $3 \to 7 \to 9$.
+
+With exact Pythagorean angles $\theta_+ = \arccos(504/865) \approx 54.36^\circ$, $\theta_1 = \arcsin(60/109) \approx 33.40^\circ$, and $\theta_2 = \arcsin(20/29) \approx 43.60^\circ$, the five-corridor supremum drops to $\approx 1.71673$ (strictly below the four-corridor ceiling $\approx 1.72569 > 1.724$). The staged certificate closes in $1{,}939{,}052$ leaves ($1.1\text{ MB}$ compressed)---smaller than every prior two-angle certificate---and is verified in $100\%$ exact rational arithmetic with zero floating-point operations by two completely independent checkers (AST-pure Python/\texttt{flint.fmpq} and clean-room zero-dependency C++20 arbitrary-precision \texttt{BigRat}), alongside $12/12$ adversarial negative controls, a $50$-digit \texttt{mpmath} calibration audit, and a constructive pure-\texttt{Init} Lean~4.36.0 formalization of all $26$ core algebraic, symmetry, clamping, Brunn--Minkowski, and tree-soundness theorems ($0$ \texttt{sorryAx}, $0$ \texttt{Classical.choice}, $0$ \texttt{native\_decide}).
+\end{abstract}
+
+\section{Introduction and Prior Landscape}
+
+The ambidextrous moving sofa problem, introduced by Conway and studied extensively by Gibbs \cite{Gibbs2014} and Romik \cite{Romik2016} (cataloged as constant $C_{41b}$ in \cite{TaoOpt}), asks for the supremum of the planar area of a compact connected set $S \subset \RR^2$ that can be moved continuously and rigidly through a unit-width $Z$-shaped corridor consisting of a left $90^\circ$ turn followed by a right $90^\circ$ turn separated by a sufficiently long middle arm. Romik \cite{Romik2016} constructed an explicit sofa with closed-form area
+\[
+  C_{\mathrm{Romik}} = \sqrt[3]{3+2\sqrt{2}} + \sqrt[3]{3-2\sqrt{2}} - 1 + \arctan\!\left(\frac{\sqrt[3]{\sqrt{2}+1}-\sqrt[3]{\sqrt{2}-1}}{2}\right) \approx 1.6449552184,
+\]
+conjectured to be optimal. While Baek \cite{Baek2024} recently settled the single-corner moving sofa constant $C_{41a} = \mu_{\mathrm{Gerver}} \approx 2.2195$, the ambidextrous constant $C_{41b}$ remains open.
+
+Over 2026, rapid progress lowered the upper bound on $C_{41b}$ via finite-angle Kallus--Romik-style relaxations \cite{KR2018}. Table~\ref{tab:landscape} summarizes the known upper bounds. Patankar \cite{Pat2026} introduced the one-angle ($45^\circ$) relaxation, yielding the sharp bound $2\sqrt{2}-1 \approx 1.8284271$. Kirschenman \cite{Kir2026} introduced the two-angles-per-turn Pythagorean relaxation on $\{\arcsin(3/5), \arccos(3/5)\}$, combining a horizontal-slice argument at $-\pi/4, 3\pi/4$ (removing all monotonicity and $\le 90^\circ$ rotation restrictions) with a $7$-dimensional Brunn--Minkowski tangent branch-and-bound certificate closing at $433/250 = 1.732$. Pinho \cite{Pinho2026} pushed the symmetric angle pair to the strip-crossing boundary $\arcsin(705/1217) \approx 35.40^\circ$ ($1/\sin = 1217/705 \approx 1.72624$), closing at $1727/1000 = 1.727$ (and repairing the crossing-time argument to require only a single sofa diameter between corners), and Feng \cite{Feng2026c41b} refined Pinho's partition to $4317/2500 = 1.7268$, within $0.00014$ of the exact numerical supremum $\approx 1.7266638$ of that two-angle relaxation.
+
+\begin{table}[t]
+\centering
+\caption{Known upper bounds for the ambidextrous moving sofa constant $C_{41b}$ (lower bound $1.64495521\ldots$ \cite{Romik2016}). Entries marked~$^*$ are unrefereed preprints/certificates as cataloged in \cite{TaoOpt}.}
+\label{tab:landscape}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Bound & Decimal & Reference & Relaxation & Leaves \\
+\midrule
+$2\sqrt{2}$ & $2.8284271$ & \cite{Hammersley1968} & Single-turn & analytic \\
+$2.2195\ldots$ & $2.2195317$ & \cite{Baek2024} & Trivial $C_{41b} \le C_{41a}$ & analytic \\
+$2\sqrt{2}-1^*$ & $1.8284271$ & \cite{Pat2026} & 1 angle/turn ($45^\circ$, 3D) & analytic \\
+$433/250^*$ & $1.7320000$ & \cite{Kir2026} & 2 angles/turn ($\{36.87^\circ, 53.13^\circ\}$, 7D) & $3{,}593{,}466$ \\
+$1727/1000^*$ & $1.7270000$ & \cite{Pinho2026} & 2 angles/turn ($\{35.40^\circ, 54.60^\circ\}$, 7D) & $2{,}633{,}672$ \\
+$4317/2500^*$ & $1.7268000$ & \cite{Feng2026c41b} & Refined Pinho partition (7D) & $2{,}914{,}790$ \\
+\textbf{$\mathbf{431/250}$} & \textbf{$\mathbf{1.7240000}$} & \textbf{This work} & \textbf{Staged 5-corridor ($3\to 7\to 9$D)} & \textbf{$\mathbf{1{,}939{,}052}$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Why did the symmetric two-angle approach stall near $1.7267$? As explicitly noted in \cite{Kir2026}, bounding partial exit rotations $e > \theta_-$ via the horizontal-strip intersection $1/\sin e \le T$ forced every angle used in the relaxation to lie inside $[\arcsin(1/T), \arccos(1/T)]$. Even at the boundary of that window, any two-angle relaxation has supremum $\ge 1.72666$, while a flat three-angle relaxation in $11$ dimensions would incur a prohibitive combinatorial blowup.
+
+In this paper we overcome both obstacles simultaneously:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{$180^\circ$ Time-Reversal Symmetry ($e \le 0$ WLOG, Theorem~\ref{thm:time-rev}):} Because the $Z$-corridor is invariant under $180^\circ$ rotation about its midpoint, reversing time and applying this rotation negates the net exit orientation $e \mapsto -e$ while preserving area and diameter. Thus we may assume $e \le 0$ without loss of generality, eliminating the lower strip-crossing bound $\theta_-$ altogether and allowing \emph{any} angles in $(0,\theta_+]$ for both turns.
+  \item \textbf{Asymmetric Five-Corridor Reduction on $h_0+h_1 \le 1$ (Theorem~\ref{thm:rot180}):} Taking three Pythagorean angles $\theta_+ \approx 54.36^\circ$, $\theta_1 \approx 33.40^\circ$, $\theta_2 \approx 43.60^\circ$, the six-corridor intersection $F_6$ is invariant under $180^\circ$ rotation about $(x_1/2, 1/2)$, mapping $h_0 + h_1 \mapsto 2 - (h_0 + h_1)$. Restricting to $h_0 + h_1 \le 1$ and dropping $L_2(\theta_2)$ preserves soundness ($F_6 \subseteq F_5$) while halving the domain and cutting dimension from $11$ to $9$.
+  \item \textbf{Exact Surviving-Hull Clamping in Rotated $(A,B)$ Coordinates (Theorem~\ref{thm:clamp}):} For corridors $C_2, C_3, C_4$ whose lower angle $\theta_1 \approx 33.40^\circ$ has $1/\sin\theta_1 = 109/60 \approx 1.8167 > T$, classical split-case height bounds \cite[Lemma~2]{Kir2026} do not apply. Instead, we prove an exact clamping theorem directly in rotated offset coordinates $(A_k, B_k)$ requiring neither connectedness nor $1/\sin\theta_k \le T$: clamping $(A_k, B_k)$ to the exact extrema of the surviving fattened hull $\widehat{F}_K(P)$ always yields a superset. Staged promotion $K=2 \to 4 \to 5$ ($3\text{D} \to 7\text{D} \to 9\text{D}$) keeps over $81\%$ of leaves in $7\text{D}$ or $3\text{D}$, promoting only $4{,}823$ peak boxes to $9\text{D}$ and closing the entire proof at $431/250 = 1.724$ in $1{,}939{,}052$ leaves.
+\end{enumerate}
+
+\section{Unrestricted Continuous Motions and Time-Reversal Symmetry}
+
+Let $H = \RR \times [0,1]$ and $V = [0,1] \times \RR$ be the unit-width horizontal and vertical strips, and define the two unit-width $L$-corridors
+\[
+  L_1 = \{x \le 1,\; y \ge 0\} \setminus \{x < 0,\; y > 1\}, \qquad
+  L_2 = \{x \ge 0,\; y \le 1\} \setminus \{x > 1,\; y < 0\}.
+\]
+For a corner separation $M > 1$, the $Z$-shaped corridor is
+\[
+  Z_M = H_{\mathrm{in}} \cup V_M \cup H_{\mathrm{out}},
+\]
+where $H_{\mathrm{in}} = (-\infty, 1] \times [0,1]$, $V_M = [0,1] \times [0, M+1]$, and $H_{\mathrm{out}} = [0,\infty) \times [M, M+1]$. Write $L_2' = (0, M) + L_2 = \{x \ge 0,\; y \le M+1\} \setminus \{x > 1,\; y < M\}$ for the second corner in $Z_M$. Let $R_\phi$ denote counter-clockwise rotation by $\phi$.
+
+\begin{lemma}[Two-strip and horizontal-slice bounds {\cite[Lemmas~1--2]{Kir2026}}]
+\label{lem:strip-slice}
+\mbox{}
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+  \item Two strips of width $1$ whose directions meet at angle $\alpha \in (0,\pi/2]$ intersect in a parallelogram of area $1/\sin\alpha$. In particular, for any $v \in \RR^2$ and $\theta \in \RR$,
+  \[
+    \Area\bigl(H \cap (v + R_{-\theta} V)\bigr) = \frac{1}{|\cos\theta|}, \qquad
+    \Area\bigl(H \cap (v + R_{-\theta} H)\bigr) = \frac{1}{|\sin\theta|}.
+  \]
+  \item For every $v \in \RR^2$, $i \in \{1,2\}$, and $\phi \in \{-\pi/4, 3\pi/4\}$, every horizontal slice of $H \cap (v + R_{-\phi} L_i)$ at height $y \in [0,1]$ has length $\sqrt{2}$, whence $\Area(H \cap (v + R_{-\phi} L_i)) = \sqrt{2}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{theorem}[$180^\circ$ Time-Reversal Reduction, $e \le 0$ WLOG]
+\label{thm:time-rev}
+Let $S \subset \RR^2$ be a compact connected set with a continuous rigid motion $M(t) = R_{\theta(t)}(S) + p(t) \subset Z_M$ on $[t_0, t_3]$ starting completely in $H_{\mathrm{in}}$ at $t_0$ and ending completely in $H_{\mathrm{out}}$ at $t_3$, where $M - 1 > \diam(S)$. Fix any $\theta_+ \in (\pi/4, \pi/2)$ (so $1/\cos\theta_+ > \sqrt{2}$) and any finite angle set $0 < \theta_1 < \cdots < \theta_m \le \theta_+$. If $\Area(S) > 1/\cos\theta_+$, then there exists a rigid image $\widetilde{S}$ of $S$ (hence $\Area(\widetilde{S}) = \Area(S)$) and vectors $v_1,\dots,v_m, w_1,\dots,w_m \in \RR^2$ such that
+\[
+  \widetilde{S} \;\subseteq\; H \cap \bigcap_{j=1}^m \bigl(v_j + R_{-\theta_j} L_1\bigr) \cap \bigcap_{j=1}^m \bigl(w_j + R_{-\theta_j} L_2\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+By choosing the initial frame of $S$, we may assume $\theta(t_0) = 0$ and $S \subset H$. Let $e := \theta(t_3)$ be the net exit orientation. If $e > 0$, apply the orientation-preserving $180^\circ$ rotation
+\[
+  \rho_M(x,y) := (1 - x,\; M + 1 - y)
+\]
+about $(1/2, (M+1)/2)$. Direct algebraic inspection (formalized constructively in Lean~4.36.0 as \texttt{rho\_involution}, \texttt{rho\_preserves\_sq\_dist}, and \texttt{rho\_maps\_*}) shows that $\rho_M$ is an isometric involution mapping $H_{\mathrm{in}} \leftrightarrow H_{\mathrm{out}}$, $V_M \to V_M$, and $L_1 \leftrightarrow L_2'$, hence $\rho_M(Z_M) = Z_M$. Define the congruent set $\widetilde{S} := R_{\pi + e}(S)$ and the time-reversed motion $\widetilde{M}(s) := \rho_M(M(t_3 - s)) \subset Z_M$ for $s \in [0, t_3 - t_0]$. Since $\rho_M(q) = R_\pi(q) + (1, M+1)$,
+\[
+  \widetilde{M}(s) = R_{\pi + \theta(t_3 - s)}(S) + (1, M+1) - p(t_3 - s) = R_{\theta(t_3 - s) - e}(\widetilde{S}) + \widetilde{p}(s).
+\]
+Its orientation function $\widetilde{\theta}(s) := \theta(t_3 - s) - e$ satisfies $\widetilde{\theta}(0) = 0$ (with $\widetilde{M}(0) \subset H_{\mathrm{in}}$) and $\widetilde{\theta}(t_3 - t_0) = -e < 0$ (with $\widetilde{M}(t_3 - t_0) \subset H_{\mathrm{out}}$). Replacing $(S, M)$ by $(\widetilde{S}, \widetilde{M})$ when $e > 0$, we henceforth assume without loss of generality that $\theta(t_0) = 0$ and $e = \theta(t_3) \le 0$.
+
+Now define the continuous extremal heights $y_{\min}(t) := \min_{(x,y) \in M(t)} y$ and $y_{\max}(t) := \max_{(x,y) \in M(t)} y$. Since $y_{\max}(t) - y_{\min}(t) \le \diam(S) < M - 1$, at every time $t \in [t_0, t_3]$ we cannot have both $y_{\min}(t) < 1$ and $y_{\max}(t) > M$; hence every $M(t)$ lies completely in $L_1$ or completely in $L_2'$. Because $\Area(S) > 1/\cos\theta_+ > \sqrt{2}$, Lemma~\ref{lem:strip-slice}(b) implies $\theta(t) \notin \{-\pi/4, 3\pi/4\}$ for all $t \in [t_0, t_3]$. Continuity from $\theta(t_0) = 0$ forces $\theta(t) \in (-\pi/4, 3\pi/4)$ on all of $[t_0, t_3]$.
+
+Following the one-diameter crossing-time argument \cite{Pinho2026}, set
+\[
+  t_1 := \inf\{t \in [t_0, t_3] : y_{\min}(t) \ge 1\}, \qquad
+  t_2 := \sup\{t \in [t_0, t_3] : y_{\max}(t) \le M\}.
+\]
+Because $M(t_0) \subset H_{\mathrm{in}}$ has $y_{\min}(t_0) \le 1$ and $M(t_3) \subset H_{\mathrm{out}}$ has $y_{\min}(t_3) \ge M > 1$, both sets are nonempty and $t_1, t_2 \in [t_0, t_3]$. For every $t \in [t_0, t_1]$ we have $y_{\min}(t) \le 1$, so $y_{\max}(t) \le 1 + \diam(S) < M$ and therefore $M(t) \subset L_1$; at $t_1$ we also have $y_{\min}(t_1) = 1$, hence $M(t_1) \subset [0,1] \times [1, M] \subset V$. Symmetrically, for every $t \in [t_2, t_3]$ we have $y_{\max}(t) \ge M$, so $y_{\min}(t) \ge M - \diam(S) > 1$ and $M(t) \subset L_2'$; at $t_2$ we have $M(t_2) \subset V$.
+
+At both $t_1$ and $t_2$, $S$ lies in $H \cap (v + R_{-\theta(t_j)} V)$, so Lemma~\ref{lem:strip-slice}(a) yields $1/|\cos\theta(t_j)| \ge \Area(S) > 1/\cos\theta_+$. Within $(-\pi/4, 3\pi/4)$, $|\cos\theta| < \cos\theta_+$ holds precisely on $(\theta_+, \pi - \theta_+)$, forcing $\theta(t_1) > \theta_+$ and $\theta(t_2) > \theta_+$. Finally, since $\theta(t_0) = 0 < \theta_+$ and $\theta(t_3) = e \le 0 < \theta_+$, the intermediate value theorem guarantees that $\theta([t_0, t_1]) \supseteq [0, \theta_+]$ (inside $L_1$) and $\theta([t_2, t_3]) \supseteq [e, \theta_+] \supseteq [0, \theta_+]$ (inside $L_2'$). Passing to the sofa frame gives the claimed intersection.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:time-rev} completely removes the lower strip-crossing restriction $\theta_j \ge \arcsin(1/T)$ that constrained \cite{Kir2026,Pinho2026,Feng2026c41b}. Even for a $4$-corridor ($7\text{D}$) relaxation, freeing $\theta_1$ below $35.4^\circ$ already lowers the supremum from $1.72666$ to $\approx 1.72554$ (e.g.\ at $(33.40^\circ, 54.51^\circ)$), and for a $5$-corridor ($9\text{D}$) relaxation it drops the supremum all the way to $\approx 1.71673$.
+\end{remark}
+
+\section{Three-Angle Pythagorean Family, \texorpdfstring{$180^\circ$}{180-Degree} Symmetry, and Compact Domain}
+
+We select three exact primitive Pythagorean triples in $(0,\pi/2)$:
+\begin{align*}
+  \theta_+ &= \arccos\!\left(\frac{504}{865}\right) \approx 54.3622^\circ: &
+    (c_+, s_+) &= \left(\frac{504}{865},\, \frac{703}{865}\right), & 504^2 + 703^2 &= 865^2, \\
+  \theta_1 &= \arcsin\!\left(\frac{60}{109}\right) \approx 33.3985^\circ: &
+    (c_1, s_1) &= \left(\frac{91}{109},\, \frac{60}{109}\right), & 91^2 + 60^2 &= 109^2, \\
+  \theta_2 &= \arcsin\!\left(\frac{20}{29}\right) \approx 43.6028^\circ: &
+    (c_2, s_2) &= \left(\frac{21}{29},\, \frac{20}{29}\right), & 21^2 + 20^2 &= 29^2.
+\end{align*}
+Notice that $\theta_+ \in (\pi/4, \pi/2)$ satisfies
+\[
+  \sqrt{2} \;<\; \frac{1}{s_+} = \frac{865}{703} \approx 1.23044 \;<\; \frac{1}{c_+} = \frac{865}{504} \approx 1.716270 \;<\; T := \frac{431}{250} = 1.724,
+\]
+giving a generous strip-crossing margin $T - 1/c_+ = 973/126000 \approx 0.007730$.
+
+For any angle $\theta$ with $(\cos\theta,\sin\theta)=(c,s)$, set $n_1 = (c,-s)$, $n_2 = (s,c)$, $u(q) = n_1 \cdot q$, and $w(q) = n_2 \cdot q$. As in \cite{Kir2026}, a left-turn corridor $L_1(\theta; A, B)$ and right-turn corridor $L_2(\theta; A, B)$ in rotated offset coordinates $(A, B) \in \RR^2$ are
+\begin{align*}
+  L_1(\theta; A, B) &= \{u \le A + 1,\; w \ge B\} \setminus \{u < A,\; w > B + 1\}, \\
+  L_2(\theta; A, B) &= \{u \ge A,\; w \le B\} \setminus \{u > A + 1,\; w < B - 1\}.
+\end{align*}
+In outer-corner coordinates $(x, h) \in \RR^2$, the offsets are $A = cx - sh - 1$, $B = sx + ch$ for $L_1$, and $A = cx - sh$, $B = sx + ch$ for $L_2$.
+
+By Theorem~\ref{thm:time-rev}, if $\Area(S) > 865/504$, then (up to rigid motion) $S$ lies in the six-corridor intersection
+\[
+  F_6 = H \cap C_0 \cap C_1 \cap C_2 \cap C_3 \cap C_4 \cap C_5,
+\]
+where $C_0 = L_1(\theta_+)$, $C_1 = L_2(\theta_+)$, $C_2 = L_1(\theta_1)$, $C_3 = L_2(\theta_1)$, $C_4 = L_1(\theta_2)$, and $C_5 = L_2(\theta_2)$. Translating horizontally preserves $H$, so we normalize the outer corner of $C_0$ to $(0, h_0)$ and denote the outer corner of $C_1$ by $(x_1, h_1)$.
+
+\begin{theorem}[Compact 3D Root Box, $180^\circ$ Symmetry, and Five-Corridor Reduction]
+\label{thm:rot180}
+Let $T = 431/250$. Either $\Area(S) \le 865/504 < T$, or after horizontal normalization and optional $180^\circ$ rotation, $(h_0, x_1, h_1)$ lies in the exact rational root box
+\[
+  \mathcal{D}_3 \;:=\; \left[-\frac{7}{5},\; 1\right] \times \left[-\frac{9}{5},\; 5\right] \times \left[0,\; \frac{12}{5}\right]
+  \qquad\text{with}\qquad h_0 + h_1 \le 1,
+\]
+and there exist $(A_2, B_2, A_3, B_3, A_4, B_4) \in \RR^6$ such that
+\[
+  \Area(S) \;\le\; \Area(F_6) \;\le\; \Area(F_5),
+\]
+where $F_5 := H \cap C_0(h_0) \cap C_1(x_1, h_1) \cap C_2(A_2, B_2) \cap C_3(A_3, B_3) \cap C_4(A_4, B_4)$.
+\end{theorem}
+
+\begin{proof}
+We apply the height and horizontal-reach arguments \cite[Lemmas~2--3]{Kir2026} solely to $C_0 = L_1(\theta_+)$ and $C_1 = L_2(\theta_+)$, where $\max(1/c_+, 1/s_+) = 865/504 < T$. If $h_0 > 1$ or $h_1 < 0$, then $C_0 \cap H = \emptyset$ or $C_1 \cap H = \emptyset$. If $h_0 < -(s_+ + c_+) = -1207/865$ or $h_1 > 1 + s_+ + c_+ = 2072/865$, the inner corner segment leaves $H$, splitting $C_0 \cap H$ or $C_1 \cap H$ into two disjoint arm-bands of areas at most $1/c_+$ and $1/s_+$; because $S$ is connected, $\Area(S) \le 865/504$. Since $-7/5 = -1.4 \le -1207/865$ and $2072/865 \le 12/5 = 2.4$, we have $h_0 \in [-7/5, 1]$ and $h_1 \in [0, 12/5]$.
+
+For heights in these ranges, $C_0 \cap H$ projects to $x \in [-E_{\mathrm{sml}}, E_{\mathrm{big}}]$ and $C_1 \cap H$ projects to $x \in [x_1 - E_{\mathrm{big}}, x_1 + E_{\mathrm{sml}}]$, where
+\[
+  E_{\mathrm{big}} = (1 + s_+ + c_+)\frac{s_+}{c_+} = \frac{1456616}{435960} \approx 3.34117, \qquad
+  E_{\mathrm{sml}} = (1 + s_+ + c_+)\frac{c_+}{s_+} = \frac{1044288}{608095} \approx 1.71746.
+\]
+Hence $\Area(H \cap C_0 \cap C_1) \le |[-E_{\mathrm{sml}}, E_{\mathrm{big}}] \cap [x_1 - E_{\mathrm{big}}, x_1 + E_{\mathrm{sml}}]|$. If $x_1 > 5$, this width is at most $2 E_{\mathrm{big}} - 5 < 865/504$; if $x_1 < -9/5$, it is at most $2 E_{\mathrm{sml}} - 9/5 < 865/504$ (both strict rational inequalities are formalized in Lean as \texttt{root\_x1\_hi\_cutoff} and \texttt{root\_x1\_lo\_cutoff}). Thus $(h_0, x_1, h_1) \in \mathcal{D}_3$.
+
+Next, apply the $180^\circ$ rotation $\tau_{x_1}(x, y) := (x_1 - x, 1 - y)$ to the entire configuration $F_6$. This isometry preserves $H$ and $\Area(F_6)$, swaps $L_1(\theta) \leftrightarrow L_2(\theta)$ for each $\theta \in \{\theta_+, \theta_1, \theta_2\}$, maps the outer corner $(0, h_0)$ of $C_0$ to $(x_1, 1 - h_0)$ (the new $C_1$ corner), and maps $(x_1, h_1)$ of $C_1$ to $(0, 1 - h_1)$ (the new $C_0$ corner). The new height sum is $(1 - h_1) + (1 - h_0) = 2 - (h_0 + h_1)$, so $\min(h_0 + h_1, 2 - (h_0 + h_1)) \le 1$ (\texttt{rot180\_sum\_le\_one}). Enforcing $h_0 + h_1 \le 1$ on $F_6$ and then dropping $C_5 = L_2(\theta_2)$ gives $\Area(S) \le \Area(F_6) \le \Area(F_5)$.
+\end{proof}
+
+\section{Exact Surviving-Hull Clamping and Staged Brunn--Minkowski B\&B}
+
+Unlike $C_0$ and $C_1$, the lower-angle corridors $C_2 = L_1(\theta_1)$ and $C_3 = L_2(\theta_1)$ have $1/\sin\theta_1 = 109/60 \approx 1.8167 > T$, so Lemma~2 of \cite{Kir2026} cannot bound their heights. We instead bound $(A_k, B_k)$ for $k \in \{2,3,4\}$ unconditionally via exact clamping onto any enclosing set $P_e$.
+
+\begin{theorem}[Exact Enclosing-Hull Clamping Soundness]
+\label{thm:clamp}
+Let $P_e \subset \RR^2$ be any bounded set, fix an angle $\theta$ with rotated coordinates $(u, w)$, and let $[u_{\min}, u_{\max}] \times [w_{\min}, w_{\max}]$ contain $(u(q), w(q))$ for all $q \in P_e$. Define $\mathrm{clamp}(z; \alpha, \beta) := \min(\max(z, \alpha), \beta)$. Then for every $(A, B) \in \RR^2$:
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+  \item For $L_1$: setting $\widetilde{A} = \mathrm{clamp}(A;\, u_{\min}-1,\, u_{\max})$ and $\widetilde{B} = \mathrm{clamp}(B;\, w_{\min}-1,\, w_{\max})$, we have
+  \[
+    P_e \cap L_1(\theta; A, B) \;\subseteq\; P_e \cap L_1(\theta; \widetilde{A}, \widetilde{B}).
+  \]
+  \item For $L_2$: setting $\widetilde{A} = \mathrm{clamp}(A;\, u_{\min}-1,\, u_{\max})$ and $\widetilde{B} = \mathrm{clamp}(B;\, w_{\min},\, w_{\max}+1)$, we have
+  \[
+    P_e \cap L_2(\theta; A, B) \;\subseteq\; P_e \cap L_2(\theta; \widetilde{A}, \widetilde{B}).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We verify (a); part (b) is symmetric (both are formalized constructively in Lean~4.36.0 as \texttt{clamp\_L1\_sound} and \texttt{clamp\_L2\_sound}). Let $q \in P_e \cap L_1(\theta; A, B)$ with $u = u(q) \in [u_{\min}, u_{\max}]$ and $w = w(q) \in [w_{\min}, w_{\max}]$. Since $q \in L_1(A, B)$, we have $u \le A + 1$, $w \ge B$, and $\neg(u < A \wedge w > B + 1)$.
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{Outer half-planes:} If $A < u_{\min} - 1$, then $u \le A + 1 < u_{\min}$, contradicting $u \ge u_{\min}$; if $A > u_{\max}$, then $\widetilde{A} = u_{\max}$ gives $u \le u_{\max} < \widetilde{A} + 1$. Thus $u \le \widetilde{A} + 1$. Similarly, $B > w_{\max}$ contradicts $w \ge B$, while $B < w_{\min} - 1$ gives $\widetilde{B} = w_{\min} - 1 < w$, so $w \ge \widetilde{B}$.
+  \item \emph{Inner quadrant exclusion:} Suppose for contradiction that $u < \widetilde{A}$ and $w > \widetilde{B} + 1$. If $A > u_{\max}$, then $\widetilde{A} = u_{\max} < A$, so $u < \widetilde{A} < A$; if $A < u_{\min} - 1$, then $\widetilde{A} = u_{\min} - 1 < u_{\min} \le u$, contradicting $u < \widetilde{A}$. Thus $u < A$ in all cases. Symmetrically, $w > \widetilde{B} + 1$ forces $w > B + 1$ in all cases, contradicting $\neg(u < A \wedge w > B + 1)$.
+\end{itemize}
+Hence $q \in L_1(\theta; \widetilde{A}, \widetilde{B})$, proving (a).
+\end{proof}
+
+Over any rational parameter box $P \subset \RR^{D}$ ($D = 2K - 1 \in \{3, 7, 9\}$) with exact center $p_0$ and half-widths $r_d$, we compute two rigorous exact rational upper bounds on $\sup_{p \in P} \Area(F_K(p))$, following \cite{Kir2026}:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Fattened-quadrant bound $U_{\mathrm{fat}}(P)$:} Clip $H$ by the $2K$ loosest outer half-planes over $P$, and subtract each corridor's shrunken open inner quadrant $Q_k^- = \{f_1 < 0,\; f_2 < 0\}$ recursively by disjoint convex splitting into $P \cap \{f_1 \ge 0\}$ and $P \cap \{f_1 \le 0,\; f_2 \ge 0\}$. Every $F_K(p)$ ($p \in P$) lies in the resulting finite disjoint union of convex polygons $\widehat{F}_K(P) = \bigcup_j Q_j$, so $\Area(F_K(p)) \le U_{\mathrm{fat}}(P) := \sum_j \Area(Q_j)$. Moreover, the vertex extrema of $\bigcup_j Q_j$ over positive-area pieces supply an exact rational bounding hull $P_e = \widehat{F}_K(P)$ for Theorem~\ref{thm:clamp}!
+  \item \textbf{Brunn--Minkowski joint tangent bound $U_{\mathrm{tan}}(P)$:} Decompose each corridor into two closed convex arms meeting on a segment, writing $\Area(F_K(p)) = \sum_{\sigma \in \{0,1\}^K} a_\sigma(p)$. By Brunn's concavity principle \cite[Thm.~7.1.1]{Schneider2014}, $\sqrt{a_\sigma}$ is concave in the affine half-plane offsets, yielding for every arm $\sigma$ with $a_0 = a_\sigma(p_0) > 0$ and supporting-line gradient $\gamma_\sigma \in \QQ^D$ (whose edge lengths $|E| = |-n_y \Delta x + n_x \Delta y|$ lie \emph{exactly in $\QQ$} because $n_x^2 + n_y^2 = 1$) the quadratic bound $a_\sigma(p) \le a_0 + \gamma_\sigma \cdot (p-p_0) + m_\sigma^2/(4a_0)$ with $m_\sigma = \sum_d |\gamma_{\sigma,d}| r_d$ (formalized in \texttt{brunn\_minkowski\_sq\_int} and \texttt{sq\_le\_sq\_of\_abs\_le}). Summing over any chosen subset $\mathcal{S} \subseteq \{\sigma : a_\sigma(p_0) > 0\}$ cancels shared inner-cut gradients (\texttt{dotProd\_le\_absWeightedSum}):
+  \begin{align*}
+    \Area(F_K(p)) \;\le\; U_{\mathrm{tan}}(P) := \sum_{\sigma \in \mathcal{S}} \left(a_\sigma(p_0) + \frac{m_\sigma^2}{4 a_\sigma(p_0)}\right)
+    &+ \sum_{\sigma \notin \mathcal{S}} \mathrm{fat}_\sigma(P) \\
+    &+ \sum_{d=1}^D \left|\sum_{\sigma \in \mathcal{S}} \gamma_{\sigma,d}\right| r_d.
+  \end{align*}
+\end{enumerate}
+
+\begin{theorem}[Staged Certificate Tree Soundness]
+\label{thm:tree}
+A staged certificate tree is a finite preorder stream of five node types starting at root box $\mathcal{D}_3$ ($K=2, D=3$):
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{0x00} (Leaf): verified $\min(U_{\mathrm{fat}}(P), U_{\mathrm{tan}}(P)) < T$ in $\QQ$.
+  \item \texttt{0x0F} (Symmetry prune): verified $\mathrm{lo}_0 + \mathrm{lo}_2 > 1$ strictly in $\QQ$ (no point in $P$ satisfies $h_0 + h_1 \le 1$).
+  \item \texttt{0x01}--\texttt{0x09} (Bisect): splits coordinate $d = \mathrm{tag} - 1$ at exact rational midpoint $(\mathrm{lo}_d + \mathrm{hi}_d)/2$.
+  \item \texttt{0x10} (Promote $K=2 \to 4$) and \texttt{0x11} (Promote $K=4 \to 5$): stores exact dyadic endpoints $z / 64$ ($z \in \ZZ$, \texttt{int16}) for the newly activated $(A_k, B_k)$ coordinates, verified in $\QQ$ to enclose the exact surviving-hull clamping box of $\widehat{F}_K(P)$ from Theorem~\ref{thm:clamp}.
+\end{itemize}
+If a staged certificate tree passes all node checks on $\mathcal{D}_3$ for $T = 431/250$, then $\Area(F_5(p)) < 431/250$ for every $(h_0, x_1, h_1) \in \mathcal{D}_3$ with $h_0 + h_1 \le 1$ and every $(A_2, B_2, A_3, B_3, A_4, B_4) \in \RR^6$. Consequently, by Theorems~\ref{thm:time-rev} and~\ref{thm:rot180}, $C_{41b} \le 431/250 = 1.724$.
+\end{theorem}
+
+The structural induction underlying Theorem~\ref{thm:tree} is formalized in Lean~4.36.0 as the theorem \texttt{staged\_tree\_soundness}.
+
+\section{Certificate Generation, Dual Zero-Float Verification, and Lean~4.36.0 Audit}
+
+The certificate \texttt{cert/tree.bin.gz} ($4{,}175{,}425$ bytes uncompressed, $1.1\text{ MB}$ gzipped, SHA-256 \texttt{3f2d77c6f3ad...5027fd}) was generated in $140.3\text{ s}$ on $8$ threads using a strong-branching staged solver with conservative search threshold $T_{\mathrm{search}} = 1.723996$ and $1/64$-grid dyadic promote boxes. By design, the search engine is entirely untrusted: soundness rests exclusively on exact rational verification of the resulting certificate.
+
+Table~\ref{tab:cert} reports the exact certificate statistics and independent verification outcomes. Two completely independent zero-float exact rational verifiers sharing zero source code and zero multiprecision libraries accepted $100\%$ of the certificate:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Verifier~1 (\texttt{src/verify\_zero\_float.py}):} AST-pure $(0,0,0)$ zero-float Python ($0$ float literals, $0$ \texttt{float()} casts, $0$ floating-point imports) using GMP/FLINT exact rationals (\texttt{flint.fmpq}), with a pure-stdlib \texttt{fractions.Fraction} backend cross-checked for bit-exact parity.
+  \item \textbf{Verifier~2 (\texttt{verify/verifier\_exact.cpp}):} Clean-room zero-dependency C++20 verifier compiled with \texttt{-Wall -Wextra -Werror} and $0$ occurrences of \texttt{double}/\texttt{float}, implementing its own self-contained hybrid \texttt{int64}/\texttt{\_\_int128} + arbitrary-precision base-$2^{30}$ \texttt{BigInt} rational engine (\texttt{QVal}).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Certificate breakdown and independent exact rational verification summary for $C_{41b} \le 431/250 = 1.724$.}
+\label{tab:cert}
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Metric & Exact Value \\
+\midrule
+Target bound $T$ & $431/250 = 1.724$ \\
+Strip-crossing bound $1/c_+$ & $865/504 \approx 1.716270$ \\
+Numerical supremum of $F_4$ vs.\ $F_5$ & $1.725685$ vs.\ $1.716729$ \\
+Total verified leaves ($K=2 / K=4 / K=5$) & $1{,}939{,}052$ ($2{,}997$ / $1{,}574{,}545$ / $361{,}510$) \\
+Leaves closed by $U_{\mathrm{fat}}$ / $U_{\mathrm{tan}}$ & $282{,}905$ / $1{,}656{,}147$ \\
+Strict symmetry prunes (\texttt{0x0F}, $h_0+h_1>1$) & $123{,}073$ \\
+Verified hull-clamping promotes ($2\to 4$ / $4\to 5$) & $457$ / $4{,}823$ \\
+Verifier~1 (\texttt{flint.fmpq}, AST $(0,0,0)$) & PASS ($0$ fails, $1{,}912.4\text{ s}$) \\
+Verifier~2 (C++20 \texttt{BigRat}, zero-float) & PASS ($0$ fails, $1{,}119\text{ s}$) \\
+Adversarial negative controls rejected & $12 / 12$ (\texttt{pytest -W error}: $17/17$ PASS) \\
+50-digit \texttt{mpmath} \cite{Pat2026} witness error & $3.11 \times 10^{-61}$ \\
+Lean~4.36.0 pure-\texttt{Init} theorems & $26/26$ ($0$ \texttt{sorryAx}, $0$ \texttt{Classical.choice}, $0$ \texttt{native\_decide}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both verifiers were challenged with $12$ adversarial negative controls: claiming a bound below the $F_5$ peak ($1715/1000$), claiming a bound at the strip cutoff ($865/504$), perturbing $c_+$ to break $c_+^2+s_+^2=1$ ($503/865$), flipping corridor $C_2$ from $L_1$ to $L_2$, truncating the stream, appending a trailing byte, collapsing the root to a leaf, inserting an invalid symmetry prune at the root, emitting an out-of-range split dimension, shrinking a \texttt{0x10} promote clamp box below the exact surviving hull, and injecting an unknown opcode. All $12/12$ were rejected cleanly.
+
+Our standalone pure-\texttt{Init} Lean~4.36.0 formalization (\texttt{lean/C41bSofa/}, compiled with \texttt{-DwarningAsError=true} and zero Mathlib dependencies) proves $26$ theorems covering: exact rational arithmetic (\texttt{Rational.lean}), all three Pythagorean identities, strip/split/root-box cutoffs, the strict world-record chain $C_{\mathrm{Romik}} < 865/504 < 431/250 < 4317/2500 < 1727/1000 < 433/250$, the $180^\circ$ $Z$-corridor time-reversal isometry $\rho_M$ and $e \le 0$ reduction, the $180^\circ$ rotational symmetry $h_0+h_1 \le 1$, exact $L_1/L_2$ clamping soundness (\texttt{Reduction.lean}), the rationalized Brunn--Minkowski tangent-squaring lemma, joint linear cancellation, and structural induction for staged certificate tree soundness (\texttt{BrunnMinkowski.lean}). Auditing every theorem with \texttt{\#print axioms} (\texttt{AuditAxioms.lean}) confirms dependence solely on $\{\texttt{propext}, \texttt{Quot.sound}\}$ (with $11$ arithmetic theorems depending on zero axioms).
+
+\section{Limitations and Future Directions}
+
+While all $26$ algebraic, symmetry, clamping, Brunn--Minkowski, and tree-soundness theorems are mechanically verified in pure-\texttt{Init} Lean~4.36.0, the continuous intermediate-value-theorem and Lebesgue-area steps of Theorem~\ref{thm:time-rev} and Lemma~\ref{lem:strip-slice} (standard planar measure theory and point-set topology) are proved in full mathematical detail on paper rather than in Mathlib, and the $1{,}939{,}052$-leaf tree replay is verified by our two independent zero-float exact rational verifiers rather than inside the Lean kernel.
+
+The theoretical techniques introduced here extend directly to six corridors ($11\text{D}$, restoring $L_2(\theta_2)$), where our preliminary numerical optimization on $(28.07^\circ, 41.11^\circ, 53.13^\circ)$ ($1/\cos = 5/3 \approx 1.6667$) attains a supremum of $\approx 1.7055$, opening a clear path toward certified bounds below $1.715$ in future work.
+
+\begin{thebibliography}{99}
+\bibitem{Baek2024} J.~Baek, \emph{Optimality of Gerver's sofa}, arXiv:2411.19826 (2024).
+\bibitem{Feng2026c41b} K.~Feng, \emph{Ambidextrous moving sofa constant: refined partition and exact C/GMP certificate ($4317/2500 = 1.7268$)}, GitHub certificate \url{https://github.com/kelvinfkr/tao-41b-certificate-20261207}, Dec.~7, 2026 (unrefereed).
+\bibitem{Gibbs2014} P.~Gibbs, \emph{A computational study of sofas and cars}, viXra:1411.0038v2 (2014).
+\bibitem{Hammersley1968} J.~M.~Hammersley, \emph{On the enfeeblement of mathematical skills by modern mathematics and by similar soft intellectual trash in schools and universities}, Bull.\ Inst.\ Math.\ Appl.\ \textbf{4} (1968), 66--85.
+\bibitem{KR2018} Y.~Kallus and D.~Romik, \emph{Improved upper bounds in the moving sofa problem}, Adv.\ Math.\ \textbf{340} (2018), 960--982.
+\bibitem{Kir2026} W.~Kirschenman, \emph{$C_{41b} \le 433/250 = 1.732$ --- ambidextrous moving sofa, certified upper bound}, GitHub certificate \url{https://github.com/willk30/optimization-certificates/tree/621a2b015a687491d4b30f5d428d61a380baf2cf/c41b-upper} (2026, unrefereed).
+\bibitem{Pat2026} V.~Patankar, \emph{The ambidextrous moving sofa has area at most $2\sqrt{2}-1$}, cataloged in \cite{TaoOpt} (2026, unrefereed).
+\bibitem{Pinho2026} R.~Pinho, \emph{$C_{41b} \le 1727/1000 = 1.727$ --- two-angle relaxation and crossing-time repair}, cataloged in \cite{TaoOpt} (2026, unrefereed).
+\bibitem{Romik2016} D.~Romik, \emph{Differential equations and exact solutions in the moving sofa problem}, Exp.\ Math.\ \textbf{27} (2018), 316--330; arXiv:1606.08111.
+\bibitem{Schneider2014} R.~Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory}, 2nd ed., Cambridge Univ.\ Press, 2014.
+\bibitem{TaoOpt} T.~Tao et al., \emph{Optimization Problems repository (Constant 41b)}, \url{https://github.com/teorth/optimizationproblems/blob/main/constants/41b.md} (accessed Dec.~13, 2026).
+\end{thebibliography}
+
+\end{document}

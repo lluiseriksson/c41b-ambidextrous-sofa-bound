@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest mpmath python-flint
+
+      - name: Build zero-dependency C++20 exact rational verifier
+        run: |
+          grep -E '\b(double|float)\b' verify/verifier_exact.cpp && exit 1 || true
+          g++ -O3 -fopenmp -Wall -Wextra -Werror -std=c++20 verify/verifier_exact.cpp -o verify/verifier_exact -lz
+
+      - name: Run 50-digit mpmath audit and pytest (-W error, 12 negative controls)
+        run: |
+          python src/hp_check.py
+          pytest -q -W error tests/test_c41b.py
+
+      - name: Install Lean 4.36.0 and verify pure-Init formalization + axioms
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+          cd lean
+          $HOME/.elan/bin/lake build
+          $HOME/.elan/bin/lake env lean C41bSofa/AuditAxioms.lean | tee /tmp/axioms.txt
+          grep -E 'Classical\.choice|sorryAx|ofReduceBool' /tmp/axioms.txt && exit 1 || true

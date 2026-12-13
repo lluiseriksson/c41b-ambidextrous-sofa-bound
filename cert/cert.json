@@ -1,0 +1,52 @@
+{
+  "problem": "teorth/optimizationproblems #41b (Ambidextrous Moving Sofa Constant)",
+  "bound": "431/250",
+  "bound_decimal": "1.724",
+  "corridors": [
+    {"id": "C0", "type": "L1", "cos": "504/865", "sin": "703/865", "angle_deg": "54.362222171", "param": "h0 (x0=0)"},
+    {"id": "C1", "type": "L2", "cos": "504/865", "sin": "703/865", "angle_deg": "54.362222171", "param": "(x1, h1)"},
+    {"id": "C2", "type": "L1", "cos": "91/109",  "sin": "60/109",  "angle_deg": "33.398488468", "param": "(A2, B2)"},
+    {"id": "C3", "type": "L2", "cos": "91/109",  "sin": "60/109",  "angle_deg": "33.398488468", "param": "(A3, B3)"},
+    {"id": "C4", "type": "L1", "cos": "21/29",   "sin": "20/29",   "angle_deg": "43.602818973", "param": "(A4, B4)"}
+  ],
+  "root_box_3d": {
+    "h0": ["-7/5", "1"],
+    "x1": ["-9/5", "5"],
+    "h1": ["0", "12/5"],
+    "symmetry_halfspace": "h0 + h1 <= 1"
+  },
+  "strip_crossing_bound": "865/504",
+  "certificate_file": "cert/tree.bin.gz",
+  "certificate_sha256": "3f2d77c6f3ada97e9fa3a4a49965ee341414919116415e7c00a8dd5dc45027fd",
+  "certificate_uncompressed_sha256": "1a58d4f74b37d43b2a1abc1f515d97f4426e67fe203031a53d5633a3807bcf55",
+  "certificate_bytes_uncompressed": 4175425,
+  "clamp_grid_scale": 64,
+  "tree_counts": {
+    "leaves_fat": 282905,
+    "leaves_tan": 1656147,
+    "total_leaves": 1939052,
+    "leaves_by_K": {"K2": 2997, "K4": 1574545, "K5": 361510},
+    "sym_prunes": 123073,
+    "promotes_2_to_4": 457,
+    "promotes_4_to_5": 4823
+  },
+  "verification": {
+    "verifier_1_flint_fmpq": {
+      "script": "src/verify_zero_float.py",
+      "ast_purity": [0, 0, 0],
+      "pass": true,
+      "fails": 0,
+      "elapsed_ms": 1912435
+    },
+    "verifier_2_cpp20_bigrat": {
+      "source": "verify/verifier_exact.cpp",
+      "zero_float_grep": true,
+      "pass": true,
+      "fails": 0,
+      "elapsed_s": 1119
+    },
+    "pytest_suite": "17 passed in 16.49s (-W error, 12/12 negative controls rejected)",
+    "mpmath_50d_audit": "PASS (Pat2026 witness abs err = 3.11e-61)",
+    "lean_4_36_pure_init": "26/26 theorems built (-DwarningAsError=true, 0 Mathlib, 0 sorryAx, 0 Classical.choice, 0 native_decide)"
+  }
+}
